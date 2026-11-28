@@ -78,11 +78,13 @@ import ReactiveSwift
     /// NOTE: Some (most?, all?) of these are somwhat of unnecessary to store here separately. E.g. `someDeviceHasScroll` can just be read from the DeviceManager. However it helps me think about the complicated logic, to gather all the relevant state here.
     
     /// Derived from: Attached Devices
+    /// Default to true / 5 buttons so taps activate at startup even when no physical
+    /// non-Apple mouse is attached (e.g. software KVMs such as Lan Mouse).
     
-    var someDeviceHasScroll                 = false
-    var someDeviceHasPointing               = false
-    var someDeviceHasUsableButtons          = false
-    var maxButtonNumberAmongDevices: Int32  = 0
+    var someDeviceHasScroll                 = true
+    var someDeviceHasPointing               = true
+    var someDeviceHasUsableButtons          = true
+    var maxButtonNumberAmongDevices: Int32  = 5
     
     /// Derived from: Various
     
@@ -157,6 +159,7 @@ import ReactiveSwift
         latestRemaps = Remap.remaps
         latestScrollConfig = ScrollConfig.shared
         latestModifiers = Modifiers.modifiers(with: nil)
+        attachedDevicesChanged(devices: latestDevices)
         
         /// Debug
         logWithState("Initialized.")
