@@ -10,6 +10,8 @@
 #import "ButtonInputReceiver.h"
 #import "DeviceManager.h"
 #import <IOKit/hid/IOHIDManager.h>
+#include <notify.h>
+#include <signal.h>
 #import "ButtonTriggerGenerator.h"
 #import "Queue.h"
 #import "SharedUtility.h"
@@ -78,6 +80,22 @@ static void registerInputCallback() {
 
 NSArray *_buttonParseBlacklist; /// Don't send inputs from these buttons to ButtonInputParser
 
+static BOOL lanMouseIsCapturing(void) {
+    static int token = NOTIFY_TOKEN_INVALID;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        notify_register_check("de.feschber.LanMouse.capturing", &token);
+    });
+    if (token == NOTIFY_TOKEN_INVALID) {
+        return NO;
+    }
+    uint64_t pid = 0;
+    if (notify_get_state(token, &pid) != NOTIFY_STATUS_OK || pid == 0) {
+        return NO;
+    }
+    return kill((pid_t)pid, 0) == 0;
+}
+
 static CGEventRef eventTapCallback(CGEventTapProxy proxy, CGEventType type, CGEventRef event, void *userInfo) {
     
     /// Re-enable on timeout
@@ -90,6 +108,10 @@ static CGEventRef eventTapCallback(CGEventTapProxy proxy, CGEventType type, CGEv
         if (type == kCGEventTapDisabledByTimeout) {
             CGEventTapEnable(_eventTap, true);
         }
+        return event;
+    }
+
+    if (lanMouseIsCapturing()) {
         return event;
     }
     
