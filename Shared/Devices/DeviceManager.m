@@ -128,11 +128,11 @@ static NSMutableDictionary<NSNumber *, Device *> *_iohidToAttachedCache;
 #pragma mark - Device information
 
 + (BOOL)someDeviceHasScrollWheel {
-    return _attachedDevices.count > 0;
+    return YES;
 }
 
 + (BOOL)someDeviceHasPointing {
-    return _attachedDevices.count > 0;
+    return YES;
 }
 + (BOOL)someDeviceHasUsableButtons {
     /// We ignore MB 1 and MB 2. That's also why it's called "deviceHas**Usable**Buttons", and not just "deviceHasButtons"
@@ -154,6 +154,11 @@ static BOOL _maxButtonNumberAmongDevices_IsCached = false;
             if (b > _result) {
                 _result = b;
             }
+        }
+        // Keep button and scroll interception enabled for software KVMs (e.g. Lan Mouse)
+        // even when no physical non-Apple mouse is attached directly to this Mac.
+        if (_result < 5) {
+            _result = 5;
         }
         
         _maxButtonNumberAmongDevices_IsCached = true;

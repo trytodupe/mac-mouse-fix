@@ -1,0 +1,48 @@
+name: Build Mac Mouse Fix (Lan Mouse Support)
+
+on:
+  push:
+    branches:
+      - lan-mouse-support
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build Mac Mouse Fix (Release, ad-hoc signed)
+        run: |
+          xcodebuild \
+            -project "Mouse Fix.xcodeproj" \
+            -scheme "App - Release" \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=YES \
+            DEVELOPMENT_TEAM="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            build
+
+      - name: Ad-hoc re-sign and package app bundle
+        run: |
+          APP_PATH="build/Build/Products/Release/Mac Mouse Fix.app"
+          test -d "$APP_PATH"
+          codesign --force --deep --sign - "$APP_PATH"
+          codesign --verify --deep --strict "$APP_PATH"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "Mac-Mouse-Fix-3.0.8-lan-mouse.zip"
+          ls -lh "Mac-Mouse-Fix-3.0.8-lan-mouse.zip"
+
+      - name: Upload built app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mac-Mouse-Fix-3.0.8-lan-mouse
+          path: Mac-Mouse-Fix-3.0.8-lan-mouse.zip
+          retention-days: 30
