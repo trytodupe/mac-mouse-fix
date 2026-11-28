@@ -23,7 +23,7 @@ jobs:
             -project "Mouse Fix.xcodeproj" \
             -scheme "App - Release" \
             -configuration Release \
-            -derivedDataPath build \
+            -derivedDataPath "$RUNNER_TEMP/mmf-build" \
             CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=YES \
@@ -33,7 +33,7 @@ jobs:
 
       - name: Ad-hoc re-sign and package app bundle
         run: |
-          APP_PATH="build/Build/Products/Release/Mac Mouse Fix.app"
+          APP_PATH="$RUNNER_TEMP/mmf-build/Build/Products/Release/Mac Mouse Fix.app"
           test -d "$APP_PATH"
           codesign --force --deep --sign - "$APP_PATH"
           codesign --verify --deep --strict "$APP_PATH"
