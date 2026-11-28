@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
 
     steps:
       - name: Checkout repository
@@ -24,6 +24,9 @@ jobs:
             -scheme "App - Release" \
             -configuration Release \
             -derivedDataPath "$RUNNER_TEMP/mmf-build" \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=YES \
+            SWIFT_PRECOMPILE_BRIDGING_HEADER=NO \
             CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=YES \
